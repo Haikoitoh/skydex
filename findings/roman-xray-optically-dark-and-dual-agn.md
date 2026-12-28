@@ -24,24 +24,13 @@ discovered_date: '2026-12-13'
 viewer: data-plot
 images:
   cutouts:
-  - src: findings/assets/roman-xray-optically-dark-and-dual-agn/fig2_dual_nucleus_flagships.webp
-    label: 'Multi-band Roman WFI (0.055"/px) dual-nucleus flagships: blind positive control CID-42 (0.51") and novel
-      dual+dark mergers 5XMM J032212.4-370847 (0.49") and 2CXO J032211.3-371748 (1.06")'
-  - src: findings/assets/roman-xray-optically-dark-and-dual-agn/fig3_optically_dark_agn_mosaic.webp
-    label: Six novel Gaia-dark, SIMBAD-free hard X-ray AGN in Programs 1060 and 1061 emerging brightly in Roman
-      F213 (2.13 um) vs faint/clumpy F062 (0.62 um)
-  - src: findings/assets/roman-xray-optically-dark-and-dual-agn/fig4_blind_positive_controls_cosmos.webp
-    label: 'COSMOS (Program 1049) blind positive controls: 3/3 F062-undetected hard X-ray detections are confirmed
-      z = 1.00-2.32 obscured AGN'
-  cutout_label: Roman WFI L3 drizzled (0.055"/px) multi-band cutouts (asinh stretch) with 1-sigma X-ray positional
-    error circles
+  - src: "findings/assets/roman-xray-optically-dark-and-dual-agn/preview-stamp.webp"
+    label: "First panel: Multi-band Roman WFI (0.055\"/px) dual-nucleus flagships: blind positive control CID-42 (0.51\") and novel dual+dark mergers 5XMM J032212.4-370847 (0.49\") and 2CXO J032211.3-371748 (1.06\")"
+    crosshair: false
   fov_arcsec: 3.0
-  scale_label: 3.0 arcsec cutouts at 0.055 arcsec/px
-  figure: findings/assets/roman-xray-optically-dark-and-dual-agn/fig1_astrometric_null_calibration.webp
-  figure_caption: '(A) X-ray to Roman NIR separation distribution for 122 real extragalactic X-ray sources vs 442
-    4x displaced-sky null controls (Chandra <=0.5": 75.0% real vs 1.4% null, 54x excess); (B) Optical-NIR color
-    (F062 - F_NIR) vs X-ray hardness ratio (HR) highlighting the 9 novel obscured/dual AGN discoveries and 3 COSMOS
-    z=1.0-2.3 blind positive controls.'
+  scale_label: "3.0 arcsec cutouts at 0.055 arcsec/px"
+  figure: "findings/assets/roman-xray-optically-dark-and-dual-agn/fig1_astrometric_null_calibration.webp"
+  figure_caption: "(A) X-ray to Roman NIR separation distribution for 122 real extragalactic X-ray sources vs 442 4x displaced-sky null controls (Chandra <=0.5\": 75.0% real vs 1.4% null, 54x excess); (B) Optical-NIR color (F062 - F_NIR) vs X-ray hardness ratio (HR) highlighting the 9 novel obscured/dual AGN discoveries and 3 COSMOS z=1.0-2.3 blind positive controls."
 coords:
   ra_deg: 50.551823
   dec_deg: -37.146671
@@ -217,3 +206,9 @@ Using a pre-registered multi-wavelength protocol (`RULES.md`, frozen before Roma
 - **Foreground Contaminant Rejection**: External cross-validation immediately rejected one initial `0.38"` dual-peak candidate (`5XMM J170218.1+341024`, Program `1009`) as a foreground Tycho binary star (`TYC 2598-428-1`, `W1 = 10.14`, `W1 - W2 = -0.02`).
 - **Persistence / Latent Check**: `latent_check_agy.py` returned zero `FAIL_LATENT` flags across all candidates; all Program `1060` discoveries are `PASS_CLEAN` (`PASS_FIRST_AFTER_GAP`), and every candidate is confirmed across multiple Roman bands (`F062`, `F158`, `F213`) and independent X-ray (and for four sources, CatWISE) detections.
 - **Follow-up Needed**: Near-infrared spectroscopy (JWST/NIRSpec, VLT/KMOS, or Magellan/FIRE) is needed to measure exact redshifts, confirm Compton-thick column densities (`N_H > 10^24 cm^-2`), and test whether both nuclei in `5XMM J032212.4-370847` and `2CXO J032211.3-371748` host active black holes.
+
+![Multi-band Roman WFI (0.055"/px) dual-nucleus flagships: blind positive control CID-42 (0.51") and novel dual+dark mergers 5XMM J032212.4-370847 (0.49") and 2CXO J032211.3-371748 (1.06")](findings/assets/roman-xray-optically-dark-and-dual-agn/fig2_dual_nucleus_flagships.webp)
+
+![Six novel Gaia-dark, SIMBAD-free hard X-ray AGN in Programs 1060 and 1061 emerging brightly in Roman F213 (2.13 um) vs faint/clumpy F062 (0.62 um)](findings/assets/roman-xray-optically-dark-and-dual-agn/fig3_optically_dark_agn_mosaic.webp)
+
+![COSMOS (Program 1049) blind positive controls: 3/3 F062-undetected hard X-ray detections are confirmed z = 1.00-2.32 obscured AGN](findings/assets/roman-xray-optically-dark-and-dual-agn/fig4_blind_positive_controls_cosmos.webp)
