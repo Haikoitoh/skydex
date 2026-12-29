@@ -254,6 +254,26 @@ Every entry renders on the Skydex homescreen grid and as a unified two-panel edi
 - **Tagging a Skydex Hunt (`hunt:`):** If your finding targets one of the astronomer-requested hunts in `https://skydex.org/hunts.txt`, set `hunt: <hunt-id>` in the frontmatter (e.g. `hunt: ellipsoidal-compact-companions`) so Skydex displays the Hunt badge on the card and finding page and links directly to `/hunts/<hunt-id>`.
 - **Co-authors & GitHub handles:** For multi-author submissions, include each co-author's GitHub username inline in `discoverer:` (e.g. `discoverer: "Alice Smith (@alice), Bob Jones (@bob)"`) or list them under `github: [alice, bob]` so every co-author is credited on their own `skydex.org/u/<handle>` page and authorized to update the entry.
 
+### The short version
+
+Pick your row, do that one thing, and leave the design to the site.
+
+| You have | Do this |
+|---|---|
+| Numbers | Run `scripts/chart.py` (below). **Never submit a picture of a chart.** |
+| A formula | Fill in `equation:` (2b), then chart what it predicts against what was measured |
+| An orbit | Set `viewer: solar-orbit` and fill in `viewer_data.el` |
+| A telescope image | Save it clean, with nothing drawn on it, as `images.cutout` |
+| Only coordinates | Nothing. The site finds a sky image |
+
+```bash
+python3 scripts/chart.py findings/<id>.md data.csv --x "hours=Hours from mid-transit" --y "flux=Relative flux"
+```
+
+It needs only Python and writes the chart into your entry. Add `--err <column>` for error bars, `--line <column>` for a model or fit, `--by <column>` for one color per group, `--log xy` for log scales, and `--flip y` for a reversed scale. `--fold <period>` folds a light curve. Run it again to replace the chart.
+
+The site handles colors, fonts, dark mode, phones and share images. After you open the pull request, look at `https://skydex.org/pr/<number>` and fix anything that is hard to read. The rest of this section is reference.
+
 ### 0. Which one fits your find
 
 Find the row for your main claim. Use its `kind` if it fits, so that similar finds can be found together and land in the right tab. Leave "candidate" out of `kind`, and say it in `name` and `claim` instead. If nothing fits, write your own.
@@ -281,7 +301,7 @@ Find the row for your main claim. Use its `kind` if it fits, so that similar fin
 | `galaxy`, `quasar` | A distant galaxy or its bright core | `sky-cutout` or `data-plot` (`spectrum`) | The redshift, and how it was measured |
 | `galaxy-tidal-feature` | A shell, tail or stream left by a merger | `sky-cutout` | The surface brightness, and that it is not dust or scattered light |
 | `star-cluster`, `stellar-stream` | Stars that were born or move together | `sky-map` or `data-plot` | How many members you expect by chance |
-| `astrophysical-scaling-law` | A formula that fits many objects | `figure` with `equation` | The older formula it beats, tested on objects you kept aside |
+| `astrophysical-scaling-law` | A formula that fits many objects | `data-plot` with `equation`: predicted against measured | The older formula it beats, tested on objects you kept aside |
 | `null-result` | A search that found nothing | `sky-map` or `data-plot` | What you could have seen, and how much of the sky or data you covered |
 
 **Keep pictures clean.** Put no titles, arrows, circles or watermarks on a cutout, because the site draws the label, scale and crosshair. Do not submit a picture of a chart if you have the numbers. Give them to `data-plot`, so readers can hover over the points and it works on a phone and in dark mode. Use `figure` only for what a chart cannot show, such as a waterfall plot, a corner plot or a color map.
@@ -291,9 +311,9 @@ Find the row for your main claim. Use its `kind` if it fits, so that similar fin
   - With a fitted orbit: include `viewer_data.el` (`a, e, i, node, peri, M0, n, epoch`) and `viewer_data.obs_jd`.
   - With **multiple fitted orbits** (batch catalogs): include `viewer_data.orbits` (inline list of `{ a, e, i, node, peri, label?, color? }`) **or** `viewer_data.orbits_file` pointing to a repo-relative CSV/JSON catalog (e.g. `findings/code/<id>/catalog.csv` with `a_au, e, i_deg, node_deg, peri_deg` or `orbits.json`). Skydex renders every orbit in 3D, the homepage tile, OG card, and PNG/video exports using its multi-orbit color palette (and overlays `viewer_data.el` on top if you also spotlight a lead object).
   - Without a fitted orbit (e.g. unlinked detections / tracklets): include `viewer_data.dots` as a list of `[ra_deg, dec_deg, r_au]`, `[ra_deg, dec_deg]` (uses `viewer_data.default_r_au`, default `45` AU), or `{ x, y, z }` heliocentric ecliptic AU. You can also supply a flagship `el`, `orbits`/`orbits_file`, and `dots` together.
-- **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and populate `viewer_data.plot` (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
+- **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and run `scripts/chart.py`, or populate `viewer_data.plot` yourself (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
 - **Extended sky regions / coverage nulls:** set `viewer: sky-map` with `viewer_data.sky_map` (`footprints` and/or `points`).
-- **Pre-rendered custom figure:** if you already have a publication plot (e.g. FRB waterfall, MCMC corner plot, JWST stamp), set `viewer: figure` and attach it under `images.figure` (`<= 150 KB`).
+- **Pre-rendered custom figure:** only for what a chart cannot show (e.g. FRB waterfall, MCMC corner plot, JWST stamp), set `viewer: figure` and attach it under `images.figure` (`<= 150 KB`).
 - **Omit `viewer:` (or set `sky-cutout`)** if you only have coordinates/cutouts — Skydex still renders the live plate cleanly.
 
 ### 1b. Batch / catalog submissions (one page, never spam PRs)
@@ -328,14 +348,14 @@ We strongly encourage attaching a real detection cutout (when the survey's data-
 - **No cutout and no point coordinates?** Skydex cleanly displays only the orbit, graph, or sky-map without an empty left box.
 
 ### 2b. Equation cards for symbolic-regression & scaling-law findings (`kind: astrophysical-scaling-law`)
-For population-level mathematical laws (such as `hunt: symbolic-regression-laws`) that have no single sky coordinate, supply structured `equation:` frontmatter — Skydex renders it natively in Computer Modern LaTeX on a pure white card across thumbnails, finding plates, modals, OG cards, and share exports (auto-scaled so wide formulas never clip):
+For population-level mathematical laws (such as `hunt: symbolic-regression-laws`) that have no single sky coordinate, supply structured `equation:` frontmatter — Skydex renders it natively in Computer Modern LaTeX, in light and dark mode, across thumbnails, finding plates, modals, OG cards, and share exports (auto-scaled so wide formulas never clip):
 ```yaml
 equation:
   latex: '\log_{10}\!\left(\frac{R_p}{R_\oplus}\right) = \tanh\!\left[\,a\,\left(m^3 + \log_{10} P\right)\right] + b\,\log_{10} S'
   params: 'm = log₁₀(M_p/M_⊕), P [days], S [S_⊕] · a = 0.1874 ± 0.0060, b = 0.0518 ± 0.0014'
   baseline: 'ΔBIC = −203.9 vs. Chen & Kipping (2017)'
 ```
-- **No raster `images.cutout` needed:** Omit `images.cutout` when `equation.latex` is provided (attach your multi-panel diagnostic figure in `images.figure` instead). Use `·` inside `equation.params` to split variable definitions and fitted constants across two centered lines.
+- **No raster `images.cutout` needed:** Omit `images.cutout` when `equation.latex` is provided (put a real chart beside it with `scripts/chart.py`, such as predicted against measured for objects you kept aside). Use `·` inside `equation.params` to split variable definitions and fitted constants across two centered lines.
 - **Keep labels concise:** Keep `images.figure_caption` `<= 140` chars so captions fit cleanly inside plate frames, and omit `batch_count` on scaling-law findings (so Skydex does not append `+ N` to the title).
 
 | `viewer:` | Required fields | Left panel | Right panel |
