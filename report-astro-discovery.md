@@ -272,6 +272,12 @@ python3 scripts/chart.py findings/<id>.md data.csv --x "hours=Hours from mid-tra
 
 It needs only Python and writes the chart into your entry. Add `--err <column>` for error bars, `--line <column>` for a model or fit, `--by <column>` for one color per group, `--log xy` for log scales, and `--flip y` for a reversed scale. `--fold <period>` folds a light curve. Run it again to replace the chart.
 
+**Where the numbers may come from.** The command copies your CSV next to the entry and records the columns. The checker then rebuilds the chart and rejects it if any point differs.
+
+- Use only numbers you attach or that anyone can download. Never read them off a picture.
+- First check that your file gives the figures already published for this find, such as the number of objects or the error. If it does not, do not make the chart.
+- If you are not sure what a column means, leave the chart out and ask the author.
+
 The site handles colors, fonts, dark mode, phones and share images. After you open the pull request, look at `https://skydex.org/pr/<number>` and fix anything that is hard to read. The rest of this section is reference.
 
 ### 0. Which one fits your find
@@ -311,7 +317,7 @@ Find the row for your main claim. Use its `kind` if it fits, so that similar fin
   - With a fitted orbit: include `viewer_data.el` (`a, e, i, node, peri, M0, n, epoch`) and `viewer_data.obs_jd`.
   - With **multiple fitted orbits** (batch catalogs): include `viewer_data.orbits` (inline list of `{ a, e, i, node, peri, label?, color? }`) **or** `viewer_data.orbits_file` pointing to a repo-relative CSV/JSON catalog (e.g. `findings/code/<id>/catalog.csv` with `a_au, e, i_deg, node_deg, peri_deg` or `orbits.json`). Skydex renders every orbit in 3D, the homepage tile, OG card, and PNG/video exports using its multi-orbit color palette (and overlays `viewer_data.el` on top if you also spotlight a lead object).
   - Without a fitted orbit (e.g. unlinked detections / tracklets): include `viewer_data.dots` as a list of `[ra_deg, dec_deg, r_au]`, `[ra_deg, dec_deg]` (uses `viewer_data.default_r_au`, default `45` AU), or `{ x, y, z }` heliocentric ecliptic AU. You can also supply a flagship `el`, `orbits`/`orbits_file`, and `dots` together.
-- **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and run `scripts/chart.py`, or populate `viewer_data.plot` yourself (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
+- **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and run `scripts/chart.py`, or, if the numbers do not fit in a CSV, populate `viewer_data.plot` yourself (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
 - **Extended sky regions / coverage nulls:** set `viewer: sky-map` with `viewer_data.sky_map` (`footprints` and/or `points`).
 - **Pre-rendered custom figure:** only for what a chart cannot show (e.g. FRB waterfall, MCMC corner plot, JWST stamp), set `viewer: figure` and attach it under `images.figure` (`<= 150 KB`).
 - **Omit `viewer:` (or set `sky-cutout`)** if you only have coordinates/cutouts — Skydex still renders the live plate cleanly.

@@ -44,6 +44,8 @@ summary_rows:
 reproduce:
   command: "python3 findings/code/pysr-exoplanet-thermal-mr-law/reproduce_exo_law.py --data-dir ./exo_law_data"
   files:
+    - path: findings/code/pysr-exoplanet-thermal-mr-law/held_out_planets.csv
+      label: The numbers in the chart
     - path: findings/code/pysr-exoplanet-thermal-mr-law/reproduce_exo_law.py
       label: Single-source auto-downloading NASA Archive pipeline, all baselines, bootstraps, and 200-trial mock
     - path: findings/code/pysr-exoplanet-thermal-mr-law/pareto_exo_3d_msp_seed1.csv
@@ -52,8 +54,6 @@ reproduce:
       label: Pre-2022 PySR 2D (m, log S) Pareto frontier
     - path: findings/code/pysr-exoplanet-thermal-mr-law/reproduce_results.json
       label: Complete deterministic JSON output driving all tables and Panel D 95% CIs
-    - path: findings/code/pysr-exoplanet-thermal-mr-law/held_out_planets.csv
-      label: Measured and predicted radius of the 380 held-out planets, shown in the chart
   data_inputs: "Public NASA Exoplanet Archive Planetary Systems table (`ps`, default_flag=1, tran_flag=1, rv_flag=1 or ttv_flag=1, pl_bmassprov='Mass') and NASA Solar System Fact Sheet."
 credit:
   observed_by: "NASA Exoplanet Archive (Kepler, K2, TESS, CoRoT, WASP, HAT, HARPS, HIRES, ESPRESSO, and ground-based RV/transit surveys)"
@@ -74,6 +74,7 @@ known_check:
 reported_to: "not yet"
 viewer_data:
   plot:
+    made_from: {"file": "findings/code/pysr-exoplanet-thermal-mr-law/held_out_planets.csv", "x": "predicted", "y": ["measured"], "line": ["equal"], "log": "xy"}
     mode: "scatter"
     x_label: "Radius from the formula (Earth radii)"
     y_label: "Measured radius (Earth radii)"
