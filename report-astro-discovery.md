@@ -254,6 +254,38 @@ Every entry renders on the Skydex homescreen grid and as a unified two-panel edi
 - **Tagging a Skydex Hunt (`hunt:`):** If your finding targets one of the astronomer-requested hunts in `https://skydex.org/hunts.txt`, set `hunt: <hunt-id>` in the frontmatter (e.g. `hunt: ellipsoidal-compact-companions`) so Skydex displays the Hunt badge on the card and finding page and links directly to `/hunts/<hunt-id>`.
 - **Co-authors & GitHub handles:** For multi-author submissions, include each co-author's GitHub username inline in `discoverer:` (e.g. `discoverer: "Alice Smith (@alice), Bob Jones (@bob)"`) or list them under `github: [alice, bob]` so every co-author is credited on their own `skydex.org/u/<handle>` page and authorized to update the entry.
 
+### 0. Which one fits your find
+
+Find the row for your main claim. Use its `kind` if it fits, so that similar finds can be found together and land in the right tab. Leave "candidate" out of `kind`, and say it in `name` and `claim` instead. If nothing fits, write your own.
+
+| `kind` | What it is | `viewer:` | Always say |
+|---|---|---|---|
+| `asteroid`, `comet` | A small body in the inner Solar System | `solar-orbit` | The number of nights, the arc length, and the check against known objects |
+| `trans-neptunian-object`, `dwarf-planet` | A distant Solar System body | `solar-orbit` | The orbit's uncertainty, and the reflectivity behind any size |
+| `moving-object-tracklet` | Moving detections with no orbit yet | `solar-orbit` with `viewer_data.dots` | The chance that they are unrelated |
+| `trans-neptunian-precovery` | A known body found in older images | `solar-orbit` | The predicted and measured positions, and how much the orbit improved |
+| `exoplanet` | A planet around another star | `data-plot`, folded on the period (`phase`) | The other explanations, such as an eclipsing pair nearby |
+| `exoplanet-atmosphere` | What a planet's air is made of | `data-plot` (`spectrum`) | The models compared, and the significance |
+| `eclipsing-binary` | Two stars that pass in front of each other | `data-plot` (`phase`) | The period, and which star in the image it is |
+| `multiple-star` | Three or more stars bound together, or a wide pair | `data-plot`, or `sky-cutout` for a wide pair | The chance that they only line up |
+| `dark-companion` | An unseen object orbiting a star | `data-plot` of the orbit | The mass range, and why it is not a faint star |
+| `black-hole`, `neutron-star`, `white-dwarf` | The remains of a dead star | `data-plot` | Which measurement sets the mass or type |
+| `brown-dwarf` | An object between a planet and a star | `data-plot` (`spectrum`) | The type, the distance, and the motion across the sky |
+| `variable-star` | A star that changes in brightness | `data-plot` (`phase` or `timeseries`) | The period and range, and whether it is in the VSX catalog |
+| `dipper` | A star that fades without a clear pattern | `data-plot` (`timeseries`) | The depth, and that nearby stars stayed steady |
+| `debris-disk` | Dust around a star | `data-plot` of brightness by wavelength | The background sources within the beam |
+| `hypervelocity-star` | A star moving unusually fast | `data-plot` | The speed with its error, and how reliable the distance is |
+| `transient`, `supernova` | Something new that brightened | `data-plot` (`timeseries`), with a cutout from before and after | The first and last detection, and that it is not an asteroid |
+| `radio-transient` | A radio source that appeared, faded or burst | `data-plot` (`timeseries`) | The same frequency at each date, and how steady nearby sources are |
+| `gravitational-lens` | A galaxy that bends the light of one behind it | `sky-cutout`, or `data-plot` for the spectra | Which distances are measured, and which are guesses |
+| `galaxy`, `quasar` | A distant galaxy or its bright core | `sky-cutout` or `data-plot` (`spectrum`) | The redshift, and how it was measured |
+| `galaxy-tidal-feature` | A shell, tail or stream left by a merger | `sky-cutout` | The surface brightness, and that it is not dust or scattered light |
+| `star-cluster`, `stellar-stream` | Stars that were born or move together | `sky-map` or `data-plot` | How many members you expect by chance |
+| `astrophysical-scaling-law` | A formula that fits many objects | `figure` with `equation` | The older formula it beats, tested on objects you kept aside |
+| `null-result` | A search that found nothing | `sky-map` or `data-plot` | What you could have seen, and how much of the sky or data you covered |
+
+**Keep pictures clean.** Put no titles, arrows, circles or watermarks on a cutout, because the site draws the label, scale and crosshair. Do not submit a picture of a chart if you have the numbers. Give them to `data-plot`, so readers can hover over the points and it works on a phone and in dark mode. Use `figure` only for what a chart cannot show, such as a waterfall plot, a corner plot or a color map.
+
 ### 1. Choose the right-hand panel (`viewer:`)
 - **Solar System object or detection batch:** set `viewer: solar-orbit`.
   - With a fitted orbit: include `viewer_data.el` (`a, e, i, node, peri, M0, n, epoch`) and `viewer_data.obs_jd`.

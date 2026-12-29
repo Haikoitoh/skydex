@@ -5,7 +5,7 @@ batch_count: null          # Optional integer >= 2 for catalog/batch submissions
 short_description: "Plain-English one-liner shown under the title (e.g. '600 km dwarf planet twice as far as Pluto')"
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, link, recovery, precovery, confirmation, null-result
-kind: unknown              # completely open-ended: anything in astronomy
+kind: unknown              # pick one from "Which one fits your find" in report-astro-discovery.md, or write your own if none fits (leave out "candidate")
 # uat:                     # Optional (recommended): 1-4 Unified Astronomy Thesaurus (UAT) concepts or numeric IDs (https://vocabs.ardc.edu.au/viewById/119)
 #   - Trans-Neptunian objects
 #   - Dwarf planets
