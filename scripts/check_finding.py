@@ -208,13 +208,36 @@ def check_solar_orbit(data: dict[str, Any]) -> list[str]:
     return errors
 
 
-def check_chart_source(meta: dict[str, Any], plot: dict[str, Any]) -> tuple[list[str], str]:
+def check_map(data: Any, x: str, y: str) -> list[str]:
+    """The map draws nothing for a point or area with other field names, so say so here."""
+    number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    if not isinstance(data, dict):
+        return ["must hold `points` or `footprints`"]
+    errs = []
+    for field, keys in (("points", (y, x)), ("footprints", (f"{y}_min", f"{y}_max", f"{x}_min", f"{x}_max"))):
+        rows = data.get(field) or []
+        if not isinstance(rows, list) or not all(isinstance(r, dict) and all(number(r.get(k)) for k in keys) for r in rows):
+            errs.append(f"every item in `{field}` needs numbers for `{'`, `'.join(keys)}`, spelled that way")
+    if not errs and not any(data.get(k) for k in ("points", "footprints", "polygons", "country")):
+        errs.append("needs at least one of `points` or `footprints`")
+    return errs
+
+
+# Charts in entries checked before this date may still have their points typed in by hand.
+CHARTS_NEED_A_FILE_FROM = "2027-01-01"
+
+
+def check_chart_source(meta: dict[str, Any], plot: dict[str, Any], hidden: bool = False) -> tuple[list[str], str]:
     """Rebuild a chart from its attached CSV and compare every point."""
     made = plot.get("made_from")
+    followup = bool(meta.get("parent"))
+    checked = meta.get("date") if followup else (meta.get("known_check") or {}).get("date") if isinstance(meta.get("known_check"), dict) else None
+    if made is None and not hidden and str(checked or "") >= CHARTS_NEED_A_FILE_FROM and ISO_DATE_RE.match(str(checked)):
+        return ["the chart has no data file. Put its numbers in a CSV and run `scripts/chart.py`, which attaches the file for you"], ""
     if made is None:
         return [], "not linked to an attached file, so its numbers were not checked (use `scripts/chart.py`)"
     file = made.get("file") if isinstance(made, dict) else None
-    home = f"findings/code/{meta.get('id')}/"
+    home = f"findings/followups/{meta.get('parent')}/code/{meta.get('id')}/" if followup else f"findings/code/{meta.get('id')}/"
     if not isinstance(file, str) or not file.startswith(home) or ".." in file or not file.endswith(".csv"):
         return [f"`plot.made_from.file` must be a CSV in `{home}`"], ""
     files = (meta.get("reproduce") or {}).get("files") if isinstance(meta.get("reproduce"), dict) else None
@@ -1213,6 +1236,7 @@ def main() -> int:
                     )
                 else:
                     hard_errors.extend(check_plot_series(series, rel, "plot"))
+                    hard_errors.extend(f"`{rel}`: {problem}" for problem in check_chart_source(meta, fup_plot)[0])
                     n_pts = sum(len(s.get("points", [])) for s in series if isinstance(s, dict) and isinstance(s.get("points"), list))
                     fup_visual_bits.append(f"plot ({len(series)} series, {n_pts} pts)")
             if fup_img_refs:
@@ -1428,6 +1452,10 @@ def main() -> int:
                     fields = [k for k in ("el", "orbits", "orbits_file", "dots") if vdata.get(k) is not None]
                     viewer_check = ("Viewer schema", "FAIL" if problems else "CLEAR",
                                     "solar-orbit: " + ", ".join(problems or fields))
+                elif viewer == "sky-map":
+                    problems = check_map(vdata.get("sky_map") or meta.get("sky_map"), "ra", "dec")
+                    hard_errors.extend(f"`{rel}`: sky_map: {problem}" for problem in problems)
+                    viewer_check = ("Viewer schema", "FAIL" if problems else "CLEAR", problems[0] if problems else "`viewer: sky-map` validated")
                 elif viewer in ("data-plot", "graph"):
                     plot_obj = vdata.get("plot") or meta.get("plot")
                     series = plot_obj.get("series") if isinstance(plot_obj, dict) else None

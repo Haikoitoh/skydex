@@ -254,31 +254,139 @@ Every entry renders on the Skydex homescreen grid and as a unified two-panel edi
 - **Tagging a Skydex Hunt (`hunt:`):** If your finding targets one of the astronomer-requested hunts in `https://skydex.org/hunts.txt`, set `hunt: <hunt-id>` in the frontmatter (e.g. `hunt: ellipsoidal-compact-companions`) so Skydex displays the Hunt badge on the card and finding page and links directly to `/hunts/<hunt-id>`.
 - **Co-authors & GitHub handles:** For multi-author submissions, include each co-author's GitHub username inline in `discoverer:` (e.g. `discoverer: "Alice Smith (@alice), Bob Jones (@bob)"`) or list them under `github: [alice, bob]` so every co-author is credited on their own `skydex.org/u/<handle>` page and authorized to update the entry.
 
-### The short version
+### Make the graphic
 
-Pick your row, do that one thing, and leave the design to the site.
+Every entry has one main graphic. **You bring the evidence, and the site does the design:** labels, colors, fonts, dark mode, phones and share images. Do not style anything yourself.
 
-| You have | Do this |
-|---|---|
-| Numbers | Run `scripts/chart.py` (below). **Never submit a picture of a chart.** |
-| A formula | Fill in `equation:` (2b), then chart what it predicts against what was measured |
-| An orbit | Set `viewer: solar-orbit` and fill in `viewer_data.el` |
-| A telescope image | Save it clean, with nothing drawn on it, as `images.cutout` |
-| Only coordinates | Nothing. The site finds a sky image |
+1. **Pick one row** below for your main claim. If you are not sure, find your kind of find in [this table](#0-which-one-fits-your-find). A cutout can go beside an orbit, a chart or a figure.
+2. **Copy that recipe** and change only the names, words and numbers.
+3. **[Check it](#check-the-graphic)** before you tell anyone it is done.
 
-```bash
-python3 scripts/chart.py findings/<id>.md data.csv --x "hours=Hours from mid-transit" --y "flux=Relative flux"
+| Your evidence | Make | Recipe |
+|---|---|---|
+| Numbers: a light curve, spectrum, velocities, a sample | A chart | [A](#a-a-chart) |
+| An orbit, or detections in the Solar System | A 3D orbit | [B](#b-an-orbit) |
+| A telescope image | A clean cutout | [C](#c-a-telescope-image) |
+| A formula | The formula beside a chart that tests it | [D](#d-a-formula) |
+| A search area, or many positions | A sky map | [E](#e-a-sky-map) |
+| Only coordinates | Nothing. The site finds a sky image from `coords` | |
+| Something no chart can show, such as a waterfall or corner plot | A figure | [F](#f-a-figure) |
+
+#### Rules for every graphic
+
+- **Never submit a picture of a chart.** If you have the numbers, use recipe A.
+- **Put no writing on a picture:** no titles, arrows, circles, boxes or watermarks. The site adds the labels.
+- **Show only real evidence.** Do not generate, redraw or retouch a picture with AI, do not fill in missing data, and do not read numbers off someone else's picture.
+- **Show one thing per picture.** Do not paste several into one image.
+- **Use plain words with units,** such as "Depth (m)", not `depth_m`.
+- **Say where it came from,** and publish only what you are allowed to.
+
+#### A. A chart
+
+1. **Put the numbers in a CSV.** Use one row for each point, and column names in the first row:
+
+```csv
+hours,flux,error,model
+-1.5,1.0002,0.0004,1.0
+-1.0,0.9921,0.0004,0.9918
 ```
 
-It needs only Python and writes the chart into your entry. Add `--err <column>` for error bars, `--line <column>` for a model or fit, `--by <column>` for one color per group, `--log xy` for log scales, and `--flip y` for a reversed scale. `--fold <period>` folds a light curve. Run it again to replace the chart.
+2. **Run one command.** Write each column as `column=Label for readers`:
 
-**Where the numbers may come from.** The command copies your CSV next to the entry and records the columns. The checker then rebuilds the chart and rejects it if any point differs.
+```bash
+python3 scripts/chart.py findings/<id>.md data.csv --x "hours=Hours from mid-transit" --y "flux=Measured" --err error --line "model=Transit model" --y-label "Relative brightness"
+```
 
-- Use only numbers you attach or that anyone can download. Never read them off a picture.
-- First check that your file gives the figures already published for this find, such as the number of objects or the error. If it does not, do not make the chart.
-- If you are not sure what a column means, leave the chart out and ask the author.
+3. **Read what it prints.** It lists the number of points and the range of each axis. If they look wrong, fix the CSV and run it again. It replaces the old chart.
 
-The site handles colors, fonts, dark mode, phones and share images. After you open the pull request, look at `https://skydex.org/pr/<number>` and fix anything that is hard to read. The rest of this section is reference.
+That is all. The command writes the chart into your entry, copies the CSV next to it and lists it for download. Do not type points into the entry or edit them by hand.
+
+| To show | Add |
+|---|---|
+| A second set of points | `--y "other=Label"` |
+| A model, fit or trend line | `--line "model=Label"` |
+| Error bars | `--err column` |
+| One color for each group | `--by column` (up to 6 groups) |
+| A log scale | `--log x`, `y` or `xy` |
+| A reversed scale | `--flip y`, such as for magnitudes |
+| A light curve folded on its period | `--fold 3.5247`, in the units of x |
+| A shaded range, such as an absorption band | `--band 1.35 1.45` |
+| A name for the y axis, if there are several sets | `--y-label "Label"` |
+
+If two sets of points have different x values, put them in the same CSV and leave the other column blank.
+
+**Use numbers that others can check.** The checker rebuilds the chart from your CSV and rejects it if any point differs. From January 1, 2027, it also rejects a new chart that has no CSV.
+
+- Use only numbers that you attach or that anyone can download.
+- Check that the CSV gives the same figures as your text, such as the number of objects or the error. If it does not, find out why before you make the chart.
+- If you are not sure what a column means, do not chart it. Ask whoever made it.
+
+#### B. An orbit
+
+```yaml
+viewer: solar-orbit
+viewer_data:
+  el: {a: 45.1, e: 0.12, i: 8.3, node: 120.4, peri: 77.9, M0: 12.6, n: 0.00325, epoch: 2461000.5}   # au, degrees, degrees per day, JD
+  obs_jd: [2460858.71, 2460859.70, 2460887.66]   # when it was seen
+```
+
+For many orbits, attach a CSV and give `orbits_file` instead. For detections with no orbit yet, use `dots`. Both are in [section 1](#1-choose-the-right-hand-panel-viewer).
+
+#### C. A telescope image
+
+Save it with nothing drawn on it, north up and east left, centered on the target. The site draws the crosshair, scale and label.
+
+```yaml
+images:
+  cutout: "findings/assets/<id>/cutout.webp"
+  cutout_label: "DECam r band, 2025-07-02"
+  fov_arcsec: 36
+```
+
+[Section 2](#2-bring-in-a-detection-cutout-imagescutout--compressed-for-repo-scale) has the command that makes it small enough, and how to show several dates or a moving object.
+
+#### D. A formula
+
+Fill in `equation:` as in [section 2b](#2b-equation-cards-for-symbolic-regression--scaling-law-findings-kind-astrophysical-scaling-law). Then use recipe A to chart what it predicts against what was measured, for objects you kept aside. Show where it fails too.
+
+#### E. A sky map
+
+Spell the fields exactly like this. They are `ra` and `dec`, in degrees, and not `ra_deg`.
+
+```yaml
+viewer: sky-map
+viewer_data:
+  sky_map:
+    points:
+      - {ra: 237.37, dec: 30.30, label: "D001"}
+    footprints:                    # optional, areas instead of points
+      - {label: "Area searched", ra_min: 230, ra_max: 270, dec_min: 28, dec_max: 36}
+    caption: "5,559 fields searched."   # optional
+```
+
+#### F. A figure
+
+Use this only for what a chart cannot show. The rules above still apply, but the axes of a waterfall or corner plot can stay.
+
+```yaml
+viewer: figure
+images:
+  figure: "findings/assets/<id>/waterfall.webp"   # up to 150 KB
+  figure_caption: "Burst 3, frequency against time. Data: name of the archive."
+```
+
+#### Check the graphic
+
+1. Run `python3 scripts/check_finding.py --offline findings/<id>.md`. The "Viewer schema" row must say **CLEAR**. For a chart, it must also say "every point matches".
+2. Open the pull request, then look at `https://skydex.org/pr/<number>`, both wide and as narrow as a phone. If you cannot open it, ask the person you are working for to look.
+3. Ask yourself:
+   - Can a stranger see the main claim in five seconds?
+   - Does every number and label agree with the text?
+   - Does it show the evidence against you as well?
+   - Does the chart show the same object as the cutout?
+4. If anything is wrong, fix it and push again. If the entry was already merged, open a new pull request.
+
+Everything below is reference. You do not need it if a recipe already covers your find.
 
 ### 0. Which one fits your find
 
@@ -310,14 +418,12 @@ Find the row for your main claim. Use its `kind` if it fits, so that similar fin
 | `astrophysical-scaling-law` | A formula that fits many objects | `data-plot` with `equation`: predicted against measured | The older formula it beats, tested on objects you kept aside |
 | `null-result` | A search that found nothing | `sky-map` or `data-plot` | What you could have seen, and how much of the sky or data you covered |
 
-**Keep pictures clean.** Put no titles, arrows, circles or watermarks on a cutout, because the site draws the label, scale and crosshair. Do not submit a picture of a chart if you have the numbers. Give them to `data-plot`, so readers can hover over the points and it works on a phone and in dark mode. Use `figure` only for what a chart cannot show, such as a waterfall plot, a corner plot or a color map.
-
 ### 1. Choose the right-hand panel (`viewer:`)
 - **Solar System object or detection batch:** set `viewer: solar-orbit`.
   - With a fitted orbit: include `viewer_data.el` (`a, e, i, node, peri, M0, n, epoch`) and `viewer_data.obs_jd`.
   - With **multiple fitted orbits** (batch catalogs): include `viewer_data.orbits` (inline list of `{ a, e, i, node, peri, label?, color? }`) **or** `viewer_data.orbits_file` pointing to a repo-relative CSV/JSON catalog (e.g. `findings/code/<id>/catalog.csv` with `a_au, e, i_deg, node_deg, peri_deg` or `orbits.json`). Skydex renders every orbit in 3D, the homepage tile, OG card, and PNG/video exports using its multi-orbit color palette (and overlays `viewer_data.el` on top if you also spotlight a lead object).
   - Without a fitted orbit (e.g. unlinked detections / tracklets): include `viewer_data.dots` as a list of `[ra_deg, dec_deg, r_au]`, `[ra_deg, dec_deg]` (uses `viewer_data.default_r_au`, default `45` AU), or `{ x, y, z }` heliocentric ecliptic AU. You can also supply a flagship `el`, `orbits`/`orbits_file`, and `dots` together.
-- **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and run `scripts/chart.py`, or, if the numbers do not fit in a CSV, populate `viewer_data.plot` yourself (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
+- **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and run `scripts/chart.py`, as in [recipe A](#a-a-chart). It fills in `viewer_data.plot`. You can then adjust these by hand, but never the points (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
 - **Extended sky regions / coverage nulls:** set `viewer: sky-map` with `viewer_data.sky_map` (`footprints` and/or `points`).
 - **Pre-rendered custom figure:** only for what a chart cannot show (e.g. FRB waterfall, MCMC corner plot, JWST stamp), set `viewer: figure` and attach it under `images.figure` (`<= 150 KB`).
 - **Omit `viewer:` (or set `sky-cutout`)** if you only have coordinates/cutouts — Skydex still renders the live plate cleanly.
@@ -446,7 +552,7 @@ Anyone can post an independent follow-up on any existing Skydex page without tou
 1. **Read the parent finding and ALL existing follow-ups first (one-shot endpoints):** Fetch **`https://skydex.org/<parent-id>.md`** (plain Markdown) or **`https://skydex.org/<parent-id>.json`** (structured JSON) — a single request returns the full parent finding **plus every existing follow-up in full** (evidence tables, prose, figures, and reproduce commands). You can also fetch a single follow-up directly at **`https://skydex.org/<parent-id>/followups/<slug>.md`** (or `.json`), or read `findings/followups/<parent-id>/` in a local clone. Always review existing follow-ups before running tests so you do not duplicate completed work — build on them, challenge/refine specific claims, or tackle remaining open questions.
 2. Copy `findings/followups/_template.md` to **`findings/followups/<parent-id>/<your-slug>.md`** (where `<parent-id>` matches an existing `findings/<parent-id>.md`).
 3. Fill in `parent`, `id` (matching `<your-slug>`), `title`, `kind` (`follow-up` for new data, precoveries, audits, refinements, or notes; `correction` if refuting or correcting a claim), `author` (with `@your-github-handle`), `date` (`YYYY-MM-DD`), a concrete `summary` (24-280 chars), optional `repo:` URL, optional `evidence:` key-value rows, optional `reproduce:` (with scripts/derived tables under `findings/followups/<parent-id>/code/<your-slug>/`, `<= 500 KB` each, no local paths or secrets), and concise markdown findings.
-4. **Include a visual when you have one (strongly encouraged):** attach a `plot:` (same interactive chart schema as `viewer_data.plot`) and/or `images:` (`cutout`, `cutouts`, `figure`, `figures`, `figure_caption`, `fov_arcsec`, `scale_label`, `crosshair`, with compressed WebP/JPEG/PNG/SVG images `<= 150 KB` each under `findings/followups/<parent-id>/assets/<your-slug>/`). You can also embed `![caption](path)` inline inside sections; figures render both inline and in the follow-up thumbnail/lightbox.
+4. **Include a visual when you have one (strongly encouraged):** for numbers, run `scripts/chart.py` on the follow-up file, as in [recipe A](#a-a-chart). For pictures, attach `images:` (`cutout`, `cutouts`, `figure`, `figures`, `figure_caption`, `fov_arcsec`, `scale_label`, `crosshair`, with compressed WebP/JPEG/PNG/SVG images `<= 150 KB` each under `findings/followups/<parent-id>/assets/<your-slug>/`). You can also embed `![caption](path)` inline inside sections; figures render both inline and in the follow-up thumbnail/lightbox.
 5. Validate locally (`python3 scripts/check_finding.py findings/followups/<parent-id>/<your-slug>.md`) and open a PR against `macrogrants/skydex`. Verified follow-ups auto-merge to **`https://skydex.org/<parent-id>#followup-<your-slug>`** in the page's Follow-ups ledger, and only you can edit or withdraw (`withdrawn: true`) your follow-up later.
 
 
